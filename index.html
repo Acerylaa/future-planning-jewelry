@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11100e"><title>Nikayla Jewelry — Pilih Cincin Favorit</title>
+<style>
+:root{--bg:#11100e;--panel:#1a1815;--gold:#c9a96e;--gold2:#ead8b2;--ink:#f6f0e5;--muted:#b8afa1;--line:#3a3328}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#3a2c1c 0,#171411 38%,var(--bg) 75%);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+header{padding:42px 18px 28px;text-align:center;border-bottom:1px solid #4b3b27}.brand{font:11px Arial,sans-serif;letter-spacing:.38em;color:var(--gold);text-transform:uppercase}.monogram{margin:16px auto 8px;width:52px;height:52px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:23px}h1{font-size:clamp(30px,6vw,48px);font-weight:400;margin:10px 0 8px;letter-spacing:.04em}.intro{color:var(--muted);font:13px/1.7 Arial,sans-serif;max-width:600px;margin:0 auto}
+main{width:min(1180px,94%);margin:0 auto;padding:26px 0 70px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 22px}.hint{color:var(--muted);font:13px Arial,sans-serif}.count{color:var(--gold2);font:12px Arial,sans-serif;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.card{background:linear-gradient(150deg,#24211c,#171512);border:1px solid var(--line);padding:10px;position:relative;transition:.2s}.card.selected{border-color:var(--gold);box-shadow:0 0 0 1px #c9a96e44}.photo{width:100%;aspect-ratio:1/1;object-fit:cover;background:#fff;display:block}.meta{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 3px}.name{font:12px Arial,sans-serif;color:#eee4d2;letter-spacing:.08em}.pick{background:transparent;color:var(--gold2);border:1px solid #76603c;padding:8px 12px;font:10px Arial;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.selected .pick{background:var(--gold);color:#17120b;border-color:var(--gold)}button:disabled{opacity:.45;cursor:not-allowed}.bottom{position:sticky;bottom:0;background:#14120ff0;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:14px max(3%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}.bottom p{margin:0;color:var(--muted);font:12px Arial}.primary{background:linear-gradient(120deg,#e6d1a5,#b38d50);color:#17120b;border:0;padding:14px 24px;font:11px Arial;letter-spacing:.17em;text-transform:uppercase;cursor:pointer}.status{min-height:22px;color:var(--gold2);font:12px Arial;margin:15px 0}.foot{text-align:center;color:#82796c;font:11px Arial;letter-spacing:.1em;padding:26px 10px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:7px}.name{font-size:10px}.pick{padding:7px 8px;font-size:9px}.bottom{padding:12px}.primary{padding:13px 14px}}
+</style>
+</head><body>
+<header><div class="brand">A little choice, a lasting memory</div><div class="monogram">N</div><h1>Nikayla Jewelry</h1><p class="intro">Bantu kami memilih desain cincin favorit. Pilih hingga <b>3 desain</b>, lalu kirim pilihan Anda.</p></header>
+<main><div class="toolbar"><div class="hint">Ketuk “Pilih” pada desain yang Anda sukai.</div><div class="count" id="galleryCount">68 DESAIN</div></div><section class="grid" id="gallery" aria-label="Galeri cincin"></section><p class="status" id="status" role="status"></p></main>
+<div class="bottom"><p id="selectionText">0 dari 3 desain dipilih</p><button class="primary" id="submitBtn" disabled>Kirim pilihan</button></div>
+<footer class="foot">NIKAYLA JEWELRY · MADE WITH LOVE</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const staticRings = [
+ { id: "ring-001", name: "Desain 01", image: "assets/ring-001.avif" },
+ { id: "ring-002", name: "Desain 02", image: "assets/ring-002.avif" },
+ { id: "ring-003", name: "Desain 03", image: "assets/ring-003.avif" },
+ { id: "ring-004", name: "Desain 04", image: "assets/ring-004.avif" },
+ { id: "ring-005", name: "Desain 05", image: "assets/ring-005.avif" },
+ { id: "ring-006", name: "Desain 06", image: "assets/ring-006.avif" },
+ { id: "ring-007", name: "Desain 07", image: "assets/ring-007.avif" },
+ { id: "ring-008", name: "Desain 08", image: "assets/ring-008.avif" },
+ { id: "ring-009", name: "Desain 09", image: "assets/ring-009.avif" },
+ { id: "ring-010", name: "Desain 10", image: "assets/ring-010.avif" },
+ { id: "ring-011", name: "Desain 11", image: "assets/ring-011.avif" },
+ { id: "ring-012", name: "Desain 12", image: "assets/ring-012.avif" },
+ { id: "ring-013", name: "Desain 13", image: "assets/ring-013.avif" },
+ { id: "ring-014", name: "Desain 14", image: "assets/ring-014.avif" },
+ { id: "ring-015", name: "Desain 15", image: "assets/ring-015.avif" },
+ { id: "ring-016", name: "Desain 16", image: "assets/ring-016.avif" },
+ { id: "ring-017", name: "Desain 17", image: "assets/ring-017.avif" },
+ { id: "ring-018", name: "Desain 18", image: "assets/ring-018.avif" },
+ { id: "ring-019", name: "Desain 19", image: "assets/ring-019.avif" },
+ { id: "ring-020", name: "Desain 20", image: "assets/ring-020.avif" },
+ { id: "ring-021", name: "Desain 21", image: "assets/ring-021.avif" },
+ { id: "ring-022", name: "Desain 22", image: "assets/ring-022.avif" },
+ { id: "ring-023", name: "Desain 23", image: "assets/ring-023.avif" },
+ { id: "ring-024", name: "Desain 24", image: "assets/ring-024.avif" },
+ { id: "ring-025", name: "Desain 25", image: "assets/ring-025.avif" },
+ { id: "ring-026", name: "Desain 26", image: "assets/ring-026.avif" },
+ { id: "ring-027", name: "Desain 27", image: "assets/ring-027.avif" },
+ { id: "ring-028", name: "Desain 28", image: "assets/ring-028.avif" },
+ { id: "ring-029", name: "Desain 29", image: "assets/ring-029.avif" },
+ { id: "ring-030", name: "Desain 30", image: "assets/ring-030.avif" },
+ { id: "ring-031", name: "Desain 31", image: "assets/ring-031.avif" },
+ { id: "ring-032", name: "Desain 32", image: "assets/ring-032.avif" },
+ { id: "ring-033", name: "Desain 33", image: "assets/ring-033.avif" },
+ { id: "ring-034", name: "Desain 34", image: "assets/ring-034.avif" },
+ { id: "ring-035", name: "Desain 35", image: "assets/ring-035.avif" },
+ { id: "ring-036", name: "Desain 36", image: "assets/ring-036.avif" },
+ { id: "ring-037", name: "Desain 37", image: "assets/ring-037.avif" },
+ { id: "ring-038", name: "Desain 38", image: "assets/ring-038.avif" },
+ { id: "ring-039", name: "Desain 39", image: "assets/ring-039.avif" },
+ { id: "ring-040", name: "Desain 40", image: "assets/ring-040.avif" },
+ { id: "ring-041", name: "Desain 41", image: "assets/ring-041.avif" },
+ { id: "ring-042", name: "Desain 42", image: "assets/ring-042.avif" },
+ { id: "ring-043", name: "Desain 43", image: "assets/ring-043.avif" },
+ { id: "ring-044", name: "Desain 44", image: "assets/ring-044.avif" },
+ { id: "ring-045", name: "Desain 45", image: "assets/ring-045.avif" },
+ { id: "ring-046", name: "Desain 46", image: "assets/ring-046.avif" },
+ { id: "ring-047", name: "Desain 47", image: "assets/ring-047.avif" },
+ { id: "ring-048", name: "Desain 48", image: "assets/ring-048.avif" },
+ { id: "ring-049", name: "Desain 49", image: "assets/ring-049.avif" },
+ { id: "ring-050", name: "Desain 50", image: "assets/ring-050.avif" },
+ { id: "ring-051", name: "Desain 51", image: "assets/ring-051.avif" },
+ { id: "ring-052", name: "Desain 52", image: "assets/ring-052.avif" },
+ { id: "ring-053", name: "Desain 53", image: "assets/ring-053.avif" },
+ { id: "ring-054", name: "Desain 54", image: "assets/ring-054.avif" },
+ { id: "ring-055", name: "Desain 55", image: "assets/ring-055.avif" },
+ { id: "ring-056", name: "Desain 56", image: "assets/ring-056.avif" },
+ { id: "ring-057", name: "Desain 57", image: "assets/ring-057.avif" },
+ { id: "ring-058", name: "Desain 58", image: "assets/ring-058.avif" },
+ { id: "ring-059", name: "Desain 59", image: "assets/ring-059.avif" },
+ { id: "ring-060", name: "Desain 60", image: "assets/ring-060.avif" },
+ { id: "ring-061", name: "Desain 61", image: "assets/ring-061.avif" },
+ { id: "ring-062", name: "Desain 62", image: "assets/ring-062.avif" },
+ { id: "ring-063", name: "Desain 63", image: "assets/ring-063.avif" },
+ { id: "ring-064", name: "Desain 64", image: "assets/ring-064.avif" },
+ { id: "ring-065", name: "Desain 65", image: "assets/ring-065.avif" },
+ { id: "ring-066", name: "Desain 66", image: "assets/ring-066.avif" },
+ { id: "ring-067", name: "Desain 67", image: "assets/ring-067.jpg" },
+ { id: "ring-068", name: "Desain 68", image: "assets/ring-068.jpg" },
+];
+const gallery=document.getElementById('gallery'), statusEl=document.getElementById('status'), submitBtn=document.getElementById('submitBtn');
+let selected=new Set();let supabase=null;let ready=false;
+function setup(){if(window.SUPABASE_URL?.startsWith('https://')&&!window.SUPABASE_URL.includes('YOUR-')&&window.SUPABASE_ANON_KEY&&!window.SUPABASE_ANON_KEY.includes('YOUR_')){supabase=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);ready=true;} }
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(list){gallery.innerHTML=list.map(r=>`<article class="card ${selected.has(r.id)?'selected':''}" data-id="${esc(r.id)}"><img class="photo" src="${esc(r.image)}" alt="${esc(r.name)}" loading="lazy"><div class="meta"><span class="name">${esc(r.name)}</span><button class="pick" type="button">${selected.has(r.id)?'Terpilih':'Pilih'}</button></div></article>`).join('');gallery.querySelectorAll('.card').forEach(card=>card.querySelector('button').addEventListener('click',()=>toggle(card.dataset.id)));document.getElementById('galleryCount').textContent=list.length+' DESAIN';}
+function toggle(id){if(selected.has(id))selected.delete(id);else if(selected.size<3)selected.add(id);else{statusEl.textContent='Maksimal 3 desain. Hapus salah satu pilihan untuk mengganti.';return;}statusEl.textContent='';update();render(staticRings);}
+function update(){document.getElementById('selectionText').textContent=selected.size+' dari 3 desain dipilih';submitBtn.disabled=selected.size===0;}
+function voterKey(){let k=localStorage.getItem('nikayla_voter_key');if(!k){k=crypto.randomUUID?crypto.randomUUID():('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));localStorage.setItem('nikayla_voter_key',k);}return k;}
+submitBtn.addEventListener('click',async()=>{if(!ready){statusEl.textContent='Website belum terhubung ke Supabase. Lengkapi config.js dan jalankan SQL sesuai panduan.';return;}if(!selected.size)return;submitBtn.disabled=true;submitBtn.textContent='Mengirim…';try{const {data,error}=await supabase.rpc('submit_ring_vote',{p_voter_key:voterKey(),p_ring_ids:[...selected]});if(error)throw error;if(data==='already_voted'){statusEl.textContent='Pilihan dari perangkat ini sudah pernah dikirim. Terima kasih!';}else{statusEl.textContent='Terima kasih! Pilihan Anda berhasil dikirim.';localStorage.setItem('nikayla_voted','yes');selected.clear();update();render(staticRings);}}catch(e){statusEl.textContent='Belum berhasil mengirim: '+(e.message||'Periksa koneksi dan pengaturan database.');}finally{submitBtn.textContent='Kirim pilihan';submitBtn.disabled=selected.size===0;}});
+setup();render(staticRings);update();
+if(ready){supabase.from('ring_photos').select('id,name,image_url').order('created_at',{ascending:true}).then(({data,error})=>{if(!error&&data?.length){const extra=data.map(r=>({id:'uploaded:'+r.id,name:r.name||'Desain tambahan',image:r.image_url}));const all=[...staticRings,...extra];render(all);}});}
+</script></body></html>

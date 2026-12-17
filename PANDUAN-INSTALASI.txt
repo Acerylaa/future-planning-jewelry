@@ -1,0 +1,85 @@
+NIKAYLA JEWELRY — WEBSITE GALERI & VOTING
+========================================
+Isi paket:
+- index.html             Halaman galeri untuk pengunjung
+- admin.html             Dashboard admin untuk melihat hasil voting
+- config.js              Tempat mengisi URL dan anon key Supabase
+- supabase_setup.sql      Struktur database dan aturan akses
+- assets/                68 foto cincin yang sudah dikirim
+
+PENTING SEBELUM MULAI
+Website ini memerlukan koneksi internet dan akun Supabase. File website dapat di-host di GitHub Pages. Voting disimpan di database Supabase, bukan hanya di HP pengunjung.
+
+BAGIAN A — BUAT DATABASE SUPABASE
+1. Buka https://supabase.com lalu daftar/login.
+2. Tekan New project.
+3. Isi nama project, buat database password yang kuat, pilih region terdekat yang tersedia, lalu buat project.
+4. Tunggu sampai project selesai dibuat.
+5. Di menu kiri, buka SQL Editor.
+6. Tekan New query.
+7. Buka file supabase_setup.sql dari paket ini, salin seluruh isinya, tempel ke SQL Editor.
+8. Tekan Run. Pastikan tidak ada pesan error.
+9. Buka Project Settings (ikon roda gigi) > API.
+10. Salin Project URL dan anon/public key (pada tampilan baru bisa disebut publishable key). Jangan salin service_role/secret key.
+
+BAGIAN B — BUAT AKUN ADMIN
+1. Di Supabase, buka Authentication > Users.
+2. Tekan Add user / Create new user.
+3. Masukkan email admin dan password yang kuat. Jika ada pilihan Auto Confirm User, aktifkan.
+4. Setelah akun dibuat, salin User UID/ID akun tersebut.
+5. Kembali ke SQL Editor, buat query baru, lalu jalankan perintah berikut dengan UID milik Anda:
+
+   insert into public.admin_users (user_id)
+   values ('TEMPEL-USER-UID-DI-SINI');
+
+6. Pastikan query berhasil. Akun ini sekarang diizinkan melihat dashboard admin.
+
+BAGIAN C — HUBUNGKAN WEBSITE KE SUPABASE
+1. Buka file config.js menggunakan editor teks.
+2. Ganti https://YOUR-PROJECT-ID.supabase.co dengan Project URL milik Anda.
+3. Ganti YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY dengan anon/public atau publishable key milik Anda.
+4. Jangan menghapus tanda kutip. Jangan memasukkan service_role key.
+5. Simpan file config.js.
+
+Contoh format (gunakan nilai milik Anda sendiri):
+window.SUPABASE_URL = 'https://abcxyz.supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJ...';
+
+BAGIAN D — UPLOAD KE GITHUB PAGES
+1. Ekstrak ZIP ini terlebih dahulu. Jangan upload file ZIP-nya.
+2. Login ke https://github.com.
+3. Buat repository baru, misalnya nikayla-jewelry. Pilih Public, lalu Create repository.
+4. Di halaman repository, tekan Add file > Upload files.
+5. Upload file index.html, admin.html, dan config.js dari folder utama paket. Jika perlu, tambahkan juga PANDUAN-INSTALASI.txt dan supabase_setup.sql.
+6. Tekan Commit changes.
+7. Buat folder assets: Add file > Create new file. Pada nama file tulis assets/.gitkeep, lalu Commit changes.
+8. Buka folder assets yang baru dibuat.
+9. Tekan Add file > Upload files.
+10. Pilih SEMUA 68 file gambar dari folder assets di paket yang sudah diekstrak. Tunggu semua nama file muncul.
+11. Tekan Commit changes. Jangan hanya mengunggah index.html; folder assets juga wajib diunggah agar foto tampil.
+12. Kembali ke halaman utama repository. Buka Settings > Pages.
+13. Pada Build and deployment, pilih Deploy from a branch.
+14. Pilih branch main dan folder /(root), lalu Save.
+15. Tunggu beberapa menit sampai GitHub menampilkan alamat website. Buka alamat tersebut untuk melihat galeri.
+
+BAGIAN E — BUKA ADMIN & UJI VOTING
+1. Alamat admin adalah alamat website Anda ditambah /admin.html
+   Contoh: https://username.github.io/nikayla-jewelry/admin.html
+2. Login dengan email dan password yang dibuat pada Bagian B.
+3. Buka alamat website utama dari HP/browser lain.
+4. Pilih maksimal 3 desain, lalu tekan Kirim pilihan.
+5. Kembali ke halaman admin dan muat ulang dashboard. Hasil voting dan peringkat desain akan terlihat.
+6. Uji lagi dari browser/perangkat berbeda untuk memastikan data masuk ke database yang sama.
+
+BAGIAN F — MENAMBAH FOTO BARU
+1. Login ke /admin.html.
+2. Pada bagian Tambah foto desain baru, pilih gambar lalu tekan Upload foto.
+3. Foto akan disimpan di Supabase Storage dan dicatat ke database.
+4. Muat ulang halaman utama. Foto tambahan akan muncul di bagian akhir galeri.
+
+CATATAN PENTING TENTANG PEMBATASAN VOTING
+- Sistem membatasi satu pengiriman per browser/perangkat dengan ID anonim yang disimpan di localStorage. Pengunjung dapat memilih maksimal 3 desain dalam satu pengiriman.
+- Ini cocok untuk polling sederhana, tetapi bukan verifikasi satu orang satu suara yang kuat. Pengunjung yang menghapus data browser atau memakai perangkat/browser lain dapat mengirim lagi. Untuk voting resmi/berhadiah, perlu verifikasi tambahan seperti OTP atau login peserta.
+- Halaman admin dilindungi Supabase Auth dan hanya UID yang dimasukkan ke tabel admin_users yang dapat membaca hasil.
+- Jangan pernah membagikan password admin atau service_role key.
+- Jika foto tidak tampil, periksa bahwa semua 68 file benar-benar berada di folder assets di repository, ejaan nama file tidak berubah, dan repository Pages menggunakan /(root).
